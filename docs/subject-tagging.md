@@ -97,8 +97,8 @@ Every write path keeps these — see [`../AGENTS.md`](../AGENTS.md#write-safety-
 
 - **Dry-run by default / `--approve` to write / `--show-payload`** to inspect the
   exact request.
-- **Identity guard** — refuses to write unless the session is the expected
-  account (`--as`, default `openlibrarytagsbot`).
+- **Identity guard** — when `--as <account>` is given, refuses to write unless
+  the logged-in session is that account.
 - **Lost-update guard** — re-reads each work's revision right before saving and
   skips anything edited since planning.
 - **Reversible audit** (`--audit`) — base revision + per-field before/after for

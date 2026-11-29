@@ -116,7 +116,7 @@ def pick_winner(count_fn, variants, into=None):
     variants and lag edits — so they can't reliably distinguish case/punctuation
     variants. Prefer an explicit ``--into`` for anything that matters; do not
     build an automated winner on this heuristic without a per-variant count
-    source (see the deferred openlibrary#14655).
+    source.
     """
     if into:
         return into
@@ -266,7 +266,7 @@ def _run_select(ol, args, subjects, add_tags, add_subjects):
           + (f"  window={window}" if window else "")
           + f"  add_tags={add_tags or []}  add_subjects={add_subjects or []}"
           + ("" if writing else "   [DRY RUN — use --approve to write]") + "\n")
-    if writing:
+    if writing and args.as_account:
         assert_identity(ol, args.as_account)
 
     examined = changed = skipped = failed = consec_fail = 0
@@ -405,7 +405,7 @@ def cmd_subject(args):
 
 
 # ---------------------------------------------------------------------------
-# ol tag add  — tag every work carrying ALL of a set of subjects (issue #458)
+# ol tag add  — tag every work carrying ALL of a set of subjects
 # ---------------------------------------------------------------------------
 
 def _works_matching_all_subjects(ol, slugs, tag_type=None, tag_olid=None, limit=100):
@@ -495,8 +495,9 @@ def _add_write_args(parser, *, default_comment, approve_help, dry_run=False):
         parser.add_argument("--dry-run", action="store_true", help="preview only; write nothing")
     parser.add_argument("--show-payload", action="store_true",
                         help="print the exact /api/save_many request; write nothing")
-    parser.add_argument("--as", dest="as_account", default="openlibrarytagsbot",
-                        help="refuse to write unless the session is this account")
+    parser.add_argument("--as", dest="as_account", default=None,
+                        help="identity guard: refuse to write unless the logged-in "
+                             "session is this account (e.g. your bot account)")
     parser.add_argument("--approve", action="store_true", help=approve_help)
 
 

@@ -14,10 +14,8 @@ from olclient.utils import merge_unique_lists, get_text_value, get_approval_from
 
 logger = logging.getLogger('open_library_work')
 
-# A work's tag field is PLURAL; the Tag's tag_type is SINGULAR (all 197 production
-# Tags were retyped to singular, #14229), and pluralization is not a safe rule. This
-# is the explicit, complete map; openlibrary core/tags.py FIELD_TAG_TYPES is being
-# extended to match (it still maps only literary_forms, from pre-retype #14216).
+# A work's tag field is PLURAL while a Tag's tag_type is SINGULAR, and the plural
+# is not a mechanical transform of the singular, so this is the explicit, complete map.
 FIELD_TAG_TYPES = {
     'genres': 'genre',
     'subgenres': 'subgenre',

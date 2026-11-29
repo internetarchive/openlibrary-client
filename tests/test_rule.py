@@ -402,9 +402,9 @@ def test_logged_in_user_parses_session_cookie():
 
 
 @pytest.mark.parametrize("cookie,expected", [
-    ("/people/mek,2026-01-01,hash", "/people/mek"),      # normal
-    ("%2Fpeople%2Fmek,ts,h", "/people/mek"),             # url-encoded
-    ('"/people/mek,ts,h"', "/people/mek"),               # quoted
+    ("/people/example,2026-01-01,hash", "/people/example"),  # normal
+    ("%2Fpeople%2Fexample,ts,h", "/people/example"),         # url-encoded
+    ('"/people/example,ts,h"', "/people/example"),           # quoted
     (None, None),                                          # not logged in
     ("", None),                                            # empty
     ("garbage-no-people", None),                           # unparsable

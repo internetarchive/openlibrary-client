@@ -98,7 +98,7 @@ Tags every work carrying **all** of the given subject slugs (AND — selected vi
 | `--dry-run` | (`subject`) preview only; write nothing. |
 | `--show-payload` | Print the exact `/api/save_many` request; write nothing. |
 | `--audit <file>` | Append a reversible JSONL record per written work. |
-| `--as <account>` | Refuse to write unless the session is this account (default `openlibrarytagsbot`). |
+| `--as <account>` | Identity guard: refuse to write unless the logged-in session is this account. |
 | `--batch-size N` | Works per `save_many` POST (default 100; auto-split if the WAF rejects). |
 | `--comment` | The edit comment. |
 

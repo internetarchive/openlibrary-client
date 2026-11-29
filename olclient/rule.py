@@ -40,8 +40,8 @@ from urllib.parse import unquote
 
 SAVE_MANY_PATH = "/api/save_many"
 
-# Open Library's ModSecurity WAF denies a POST (HTTP 460, rule 200007) when the
-# parsed request body exceeds SecArgumentsLimit (6000 args). ModSec counts one
+# Open Library's ModSecurity WAF denies a POST (HTTP 460) when the parsed request
+# body exceeds its arguments limit (~6000 args). ModSec counts one
 # arg per JSON leaf, so a save_many batch's arg total is the sum of its docs'
 # leaves. We pack batches to stay under this budget (with margin).
 SAVE_MANY_ARG_BUDGET = 5000
@@ -567,7 +567,7 @@ def apply_rule(ol, plan: RulePlan, comment: str, batch_size=250, dry_run=True,
     def _skip(doc, exc):
         # A lone doc the server rejects is skipped so one poison work can't abort
         # the run — BUT a long unbroken run of such skips is systemic (not poison),
-        # so abort rather than silently "skip" every remaining work (see F1).
+        # so abort rather than silently "skip" every remaining work.
         nonlocal consec_skips
         skipped.append((doc["key"], f"{type(exc).__name__}: {exc}"))
         consec_skips += 1

@@ -56,7 +56,7 @@ parsed args) and denies with **HTTP 460**. So:
 - **Writes are packed** by `pack_batches` under a hard arg budget, and
   `_save_with_split` splits a batch on any save error down to the single
   offending work, which it **skips** (reported) rather than aborting the batch or
-  the whole subject. One poison work can't sink a 39k-work run.
+  the whole subject. One poison work can't sink a large run.
 
 ## The rule engine model
 
@@ -96,8 +96,7 @@ See [`docs/subject-tagging.md`](docs/subject-tagging.md) for worked examples.
 
 ## Operational notes
 
-- `openlibrary-bot` **cannot push to upstream** (forks only). Pushes to
-  `internetarchive/openlibrary-client` go through a maintainer (`gh` =
-  `mekarpeles`).
-- Production writes (`--approve`) are deliberate, bounded, and (for bulk
-  campaigns) run as resumable background jobs with an audit log.
+- Contribute from a fork and open a pull request; pushes to the upstream repo go
+  through a maintainer account.
+- Production writes (`--approve`) are deliberate and bounded, and bulk runs are
+  resumable background jobs with an audit log.

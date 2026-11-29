@@ -101,6 +101,17 @@ def test_select_tags_works_without_removing_subjects(patch_authed_ol):
     assert "Steampunk fiction" in doc["subjects"]              # subject KEPT (no removal)
 
 
+def test_select_without_as_account_skips_identity_guard(patch_authed_ol):
+    # --as defaults to None (no operator-specific identity baked in): a public
+    # user can write without being pinned to a particular account.
+    ol = patch_authed_ol(_steampunk_ol())
+    args = make_subject_args(select=["Steampunk fiction"], add_tags=["literary_form:fiction"],
+                             approve=True, as_account=None)
+    cmd_subject(args)  # must not raise or refuse
+    (doc,) = ol.saved[0]
+    assert doc["literary_forms"] == [{"key": "/tags/OL2T"}]
+
+
 def test_select_dry_run_without_approve_writes_nothing(patch_authed_ol, capsys):
     ol = patch_authed_ol(_steampunk_ol())
     args = make_subject_args(select=["Steampunk fiction"], add_tags=["literary_form:fiction"],
