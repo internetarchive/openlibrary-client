@@ -82,7 +82,7 @@ class FakeOL:
 
     def __init__(self, *, tags=None, tags_by_type_name=None, search_keys=None,
                  subject_works=None, subjects=None, work_docs=None,
-                 user="/people/openlibrarytagsbot", post_status=200):
+                 user="/people/testbot", post_status=200):
         self.Tag = FakeTagAPI(tags or {}, tags_by_type_name or {})
         self._search_keys = search_keys or []
         self._subject_works = subject_works or {}
@@ -146,7 +146,7 @@ def make_tag_args(**over):
         "baseurl": None, "tag_olid": "OL1T", "subjects": "graphic_design,paintings",
         "rm_subjects": None, "limit": 100, "batch_size": 250,
         "comment": "tag works by subject", "audit": None, "show_payload": False,
-        "as_account": "openlibrarytagsbot", "approve": False,
+        "as_account": "testbot", "approve": False,
     }
     base.update(over)
     return types.SimpleNamespace(**base)
@@ -159,7 +159,7 @@ def make_subject_args(**over):
         "add_tags": None, "select": None, "select_file": None, "progress_file": None,
         "window": None, "type": "subject", "limit": 50, "batch_size": 250,
         "comment": "merge/clean subjects", "audit": None, "dry_run": False,
-        "show_payload": False, "as_account": "openlibrarytagsbot", "approve": False,
+        "show_payload": False, "as_account": "testbot", "approve": False,
     }
     base.update(over)
     return types.SimpleNamespace(**base)

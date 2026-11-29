@@ -219,6 +219,6 @@ def test_merge_dry_run_preview_uses_batch_size(patch_authed_ol, capsys):
     plan = plan_rule(ol, Rule(add_tags=["/tags/OL2T"], subjects=[]), limit=None,
                      work_keys=[f"/works/OL{i}W" for i in range(5)])
     _execute(ol, plan, comment="c", show_payload=False, dry_run=True, approve=False,
-             batch_size=1, audit=None, as_account="openlibrarytagsbot")
+             batch_size=1, audit=None, as_account="testbot")
     out = capsys.readouterr().out
     assert "5 batch(es)" in out  # batch_size=1 over 5 works => 5 batches, not the default 250

@@ -232,13 +232,13 @@ def test_apply_rule_skips_work_edited_since_planning():
         tags={"OL184T": NONFIC}, subjects=HITS,
         subject_works={"Nonfiction": ["/works/OL1W", "/works/OL2W"]},
         work_docs={"OL1W": {"revision": 1}, "OL2W": {"revision": 1}},
-        user="/people/openlibrarytagsbot",
+        user="/people/testbot",
     )
     plan = plan_rule(ol, Rule(add_tags=["/tags/OL184T"], subjects=["Nonfiction"]), limit=50)
     # OL2W is edited by someone else between plan and save (revision moves on)
     ol._work_docs["OL2W"] = {"revision": 9}
     stats = apply_rule(ol, plan, comment="c", dry_run=False,
-                       expected_account="openlibrarytagsbot")
+                       expected_account="testbot")
     written_keys = [d["key"] for batch in ol.saved for d in batch]
     assert written_keys == ["/works/OL1W"]  # stale OL2W skipped by the lost-update guard
     assert stats["written"] == 1
@@ -348,16 +348,16 @@ def test_dry_run_writes_nothing():
 
 
 def test_write_skips_lost_update():
-    ol = _one_work_ol("/people/openlibrarytagsbot,2026,h")
+    ol = _one_work_ol("/people/testbot,2026,h")
     plan = plan_rule(ol, Rule(add_tags=["/tags/OL184T"], subjects=["Nonfiction"]), limit=50)
     ol._work_docs["OL1W"]["revision"] = 2
-    summary = apply_rule(ol, plan, comment="c", dry_run=False, expected_account="openlibrarytagsbot")
+    summary = apply_rule(ol, plan, comment="c", dry_run=False, expected_account="testbot")
     assert summary["written"] == 0
     # the dropped work is reported (not silently uncounted) so a caller can log it
     assert summary["lost_update"] == ["/works/OL1W"]
 
 
-def _many_work_ol(n, user="/people/openlibrarytagsbot,2026,h"):
+def _many_work_ol(n, user="/people/testbot,2026,h"):
     keys = [f"/works/OL{i}W" for i in range(n)]
     return FakeOL(
         tags={"OL184T": NONFIC},
@@ -382,7 +382,7 @@ def test_apply_rule_aborts_on_systemic_save_failure():
     ol.session = types.SimpleNamespace(post=always_403, cookies=ol.session.cookies)
     plan = plan_rule(ol, Rule(add_tags=["/tags/OL184T"], subjects=["Nonfiction"]), limit=None)
     with pytest.raises(SaveAborted, match="systemic"):
-        apply_rule(ol, plan, comment="c", dry_run=False, expected_account="openlibrarytagsbot")
+        apply_rule(ol, plan, comment="c", dry_run=False, expected_account="testbot")
 
 
 def test_plan_rule_uses_injected_resolved_tags_without_rereading():
@@ -397,8 +397,8 @@ def test_plan_rule_uses_injected_resolved_tags_without_rereading():
 
 
 def test_logged_in_user_parses_session_cookie():
-    ol = _one_work_ol("/people/openlibrarytagsbot,2026-01-01,hash")
-    assert logged_in_user(ol) == "/people/openlibrarytagsbot"
+    ol = _one_work_ol("/people/testbot,2026-01-01,hash")
+    assert logged_in_user(ol) == "/people/testbot"
 
 
 @pytest.mark.parametrize("cookie,expected", [
@@ -417,20 +417,20 @@ def test_write_refuses_wrong_identity():
     ol = _one_work_ol("/people/someone_else,2026,hash")
     plan = plan_rule(ol, Rule(add_tags=["/tags/OL184T"], subjects=["Nonfiction"]), limit=50)
     with pytest.raises(SystemExit, match="identity check FAILED"):
-        apply_rule(ol, plan, comment="c", dry_run=False, expected_account="openlibrarytagsbot")
+        apply_rule(ol, plan, comment="c", dry_run=False, expected_account="testbot")
     assert ol.saved == []
 
 
 def test_write_proceeds_for_correct_identity_and_posts_save_many():
-    ol = _one_work_ol("/people/openlibrarytagsbot,2026,hash")
+    ol = _one_work_ol("/people/testbot,2026,hash")
     plan = plan_rule(ol, Rule(add_tags=["/tags/OL184T"], subjects=["Nonfiction"]), limit=50)
-    summary = apply_rule(ol, plan, comment="c", dry_run=False, expected_account="openlibrarytagsbot")
+    summary = apply_rule(ol, plan, comment="c", dry_run=False, expected_account="testbot")
     assert summary["written"] == 1
     assert ol.saved[0][0]["literary_forms"] == [{"key": "/tags/OL184T"}]
 
 
 def test_failed_post_writes_no_audit_row(tmp_path):
-    ol = _one_work_ol("/people/openlibrarytagsbot,2026,hash")
+    ol = _one_work_ol("/people/testbot,2026,hash")
 
     def boom(url, data=None, headers=None):
         def raise_for_status():
@@ -441,7 +441,7 @@ def test_failed_post_writes_no_audit_row(tmp_path):
     plan = plan_rule(ol, Rule(add_tags=["/tags/OL184T"], subjects=["Nonfiction"]), limit=50)
     audit = tmp_path / "audit.jsonl"
     stats = apply_rule(ol, plan, comment="c", dry_run=False,
-                       expected_account="openlibrarytagsbot", audit=str(audit))
+                       expected_account="testbot", audit=str(audit))
     # the rejected work is skipped (not written), and leaves no phantom audit row
     assert stats["written"] == 0
     assert [k for k, _ in stats["skipped"]] == ["/works/OL1W"]

@@ -34,9 +34,10 @@ Every code path that writes to Open Library keeps all of these:
 
 1. **Dry-run by default.** A write happens only with `--approve`. `--show-payload`
    prints the exact `save_many` request and writes nothing.
-2. **Identity guard.** Before writing, `assert_identity(ol, expected_account)`
-   aborts unless the session really is the expected account (default
-   `openlibrarytagsbot`). Never write as whoever happens to be in `ol.ini`.
+2. **Identity guard.** When an expected account is given (`--as`, off by
+   default), `assert_identity(ol, expected_account)` aborts unless the session
+   really is that account — so a bulk job can't write as whoever happens to be
+   in `ol.ini`.
 3. **Lost-update guard.** Re-fetch each work's live revision immediately before
    saving (batched via `get_many`) and skip any work edited/vanished since
    planning — never clobber a concurrent edit.
