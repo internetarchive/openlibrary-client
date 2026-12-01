@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.2"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,6 +9,7 @@ authors = [{name = "Internet Archive", email = "mek@archive.org"}]
 license = {text = "LICENSE"}
 description = "A Python client for Open Library"
 readme = "README.md"
+requires-python = ">=3.10"
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Developers",
@@ -17,20 +18,17 @@ classifiers = [
     "Topic :: Software Development :: Libraries",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
 ]
 dependencies = [
     "backoff==2.2.1",
-    "internetarchive==5.7.1",
-    "jsonpickle==3.0.2",
-    "jsonschema==4.21.1",
+    "internetarchive==5.13.0",
+    "jsonpickle==4.1.4",
+    "jsonschema==4.26.0",
     "PyYAML==6.0.1",
     "requests[security]==2.34.2",
-    "simplejson==3.20.2",
+    "simplejson==4.3.0",
 ]
 
 [project.urls]
@@ -70,7 +68,7 @@ markers = [
 extend-select = ["C4", "C9", "PLC", "PLE", "W"]
 ignore = ["E703", "E722", "E731", "F401", "E402"]
 line-length = 1501
-target-version = "py37"
+target-version = "py310"
 
 [tool.ruff.mccabe]
 max-complexity = 33
