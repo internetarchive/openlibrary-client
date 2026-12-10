@@ -95,7 +95,6 @@ class OpenLibrary:
 
     def __init__(self, credentials=None, base_url='https://openlibrary.org'):
         self.session = requests.Session()
-        self.session.headers.update({'Content-Type': 'application/json'})
         self.base_url = base_url
         credentials = credentials or Config().get_config().get('s3', None)
         if credentials:
@@ -152,7 +151,7 @@ class OpenLibrary:
         """
         data = json.dumps({'type': {'key': '/type/delete'}, '_comment': comment})
         url = self._generate_url_from_olid(olid)
-        return self.session.put(url, data=data)
+        return self.session.put(url, data=data, headers=common.JSON_HEADERS)
 
     def save_many(self, docs, comment) -> Response:
         """
@@ -162,6 +161,7 @@ class OpenLibrary:
         Uses HTTP Extension Framework custom headers (RFC 2774).
         """
         headers = {
+            **common.JSON_HEADERS,
             'Opt': '"http://openlibrary.org/dev/docs/api"; ns=42',
             '42-comment': comment,
         }
@@ -397,7 +397,7 @@ class OpenLibrary:
                 body = self.json()
                 body['_comment'] = comment
                 url = self.OL.base_url + f'/books/{self.olid}.json'
-                return self.OL.session.put(url, json.dumps(body))
+                return self.OL.session.put(url, json.dumps(body), headers=common.JSON_HEADERS)
 
             @classmethod
             def create(cls, book, work_olid, debug=False):
@@ -630,7 +630,7 @@ class OpenLibrary:
                 body = self.json()
                 body['_comment'] = comment
                 url = self.OL.base_url + f'/authors/{self.olid}.json'
-                return self.OL.session.put(url, json.dumps(body))
+                return self.OL.session.put(url, json.dumps(body), headers=common.JSON_HEADERS)
 
             def works(self, limit=OL.WORKS_LIMIT, offset=OL.WORKS_PAGINATION_OFFSET):
                 """Returns a list of OpenLibrary Works associated with an OpenLibrary Author.
@@ -802,7 +802,7 @@ class OpenLibrary:
                 body = self.json()
                 body['_comment'] = comment
                 url = self.OL._generate_url_from_olid(self.olid)
-                return self.OL.session.put(url, json.dumps(body))
+                return self.OL.session.put(url, json.dumps(body), headers=common.JSON_HEADERS)
 
         return Delete
 
@@ -849,7 +849,7 @@ class OpenLibrary:
                 body = self.json()
                 body['_comment'] = comment
                 url = self.OL._generate_url_from_olid(self.olid)
-                return self.OL.session.put(url, json.dumps(body))
+                return self.OL.session.put(url, json.dumps(body), headers=common.JSON_HEADERS)
 
         return Redirect
 
