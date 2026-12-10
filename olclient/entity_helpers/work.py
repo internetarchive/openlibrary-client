@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 import backoff
 from requests import Response
 
-from olclient.common import Entity, Book
+from olclient.common import Entity, Book, JSON_HEADERS
 from olclient.helper_classes.results import Results
 from olclient.utils import merge_unique_lists, get_text_value, get_approval_from_cli
 
@@ -155,7 +155,7 @@ def get_work_helper_class(ol_context):
                 f"adding {', '.join(subjects)} to subjects"
             )
             data['subjects'] = changed_subjects
-            return self.OL.session.put(url, json.dumps(data))
+            return self.OL.session.put(url, json.dumps(data), headers=JSON_HEADERS)
 
         def rm_subjects(self, subjects, comment=''):
             url = self.OL.base_url + "/works/" + self.olid + ".json"
@@ -163,7 +163,7 @@ def get_work_helper_class(ol_context):
             data = r.json()
             data['_comment'] = comment or (f"rm subjects: {', '.join(subjects)}")
             data['subjects'] = list(set(data['subjects']) - set(subjects))
-            return self.OL.session.put(url, json.dumps(data))
+            return self.OL.session.put(url, json.dumps(data), headers=JSON_HEADERS)
 
         def add_tags(self, field, tag_keys, comment='', validate=True):
             """Add Tag keys to a work's `field` (e.g. 'genres'); each key is
@@ -185,7 +185,7 @@ def get_work_helper_class(ol_context):
             merged = list(dict.fromkeys(existing + list(tag_keys)))
             data['_comment'] = comment or f"adding {', '.join(tag_keys)} to {field}"
             data[field] = [{'key': key} for key in merged]
-            return self.OL.session.put(url, json.dumps(data))
+            return self.OL.session.put(url, json.dumps(data), headers=JSON_HEADERS)
 
         def rm_tags(self, field, tag_keys, comment=''):
             """Remove Tag keys from a work's `field`; an empty field is kept as []."""
@@ -196,7 +196,7 @@ def get_work_helper_class(ol_context):
             remaining = [key for key in existing if key not in drop]
             data['_comment'] = comment or f"rm {field}: {', '.join(tag_keys)}"
             data[field] = [{'key': key} for key in remaining]
-            return self.OL.session.put(url, json.dumps(data))
+            return self.OL.session.put(url, json.dumps(data), headers=JSON_HEADERS)
 
         def delete(self, comment: str, confirm: bool = True) -> Optional[Response]:
             should_delete = confirm is False or get_approval_from_cli(
@@ -211,7 +211,7 @@ def get_work_helper_class(ol_context):
             body = self.json()
             body['_comment'] = comment
             url = self.OL.base_url + f'/works/{self.olid}.json'
-            return self.OL.session.put(url, json.dumps(body))
+            return self.OL.session.put(url, json.dumps(body), headers=JSON_HEADERS)
 
         @classmethod
         def get(cls, olid: str) -> Work:

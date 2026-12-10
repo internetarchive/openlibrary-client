@@ -5,6 +5,11 @@ sources"""
 
 from olclient.utils import rm_punctuation
 
+# Sent on mutating writes whose body is a pre-serialized JSON string (json.dumps(...)).
+# requests only auto-sets Content-Type for json=, dict data=, or files= bodies, so a
+# raw-string body goes out without one unless we set it explicitly.
+JSON_HEADERS = {'Content-Type': 'application/json'}
+
 VALID_IDENTIFIERS = (
     'olid',
     'oclc',

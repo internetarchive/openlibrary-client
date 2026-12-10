@@ -1,7 +1,7 @@
 import json
 from urllib.parse import urlencode
 
-from olclient.common import Entity
+from olclient.common import Entity, JSON_HEADERS
 
 
 def get_tag_helper_class(ol_context):
@@ -43,7 +43,7 @@ def get_tag_helper_class(ol_context):
             body = self.json()
             body['_comment'] = comment
             url = self.OL.base_url + f'/tags/{self.olid}.json'
-            return self.OL.session.put(url, json.dumps(body))
+            return self.OL.session.put(url, json.dumps(body), headers=JSON_HEADERS)
 
         @classmethod
         def _from_doc(cls, data):
@@ -92,6 +92,7 @@ def get_tag_helper_class(ol_context):
             if slugs:
                 doc['slugs'] = slugs
             headers = {
+                **JSON_HEADERS,
                 'Opt': '"http://openlibrary.org/dev/docs/api"; ns=42',
                 '42-comment': comment,
             }
