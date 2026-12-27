@@ -8,8 +8,8 @@ import jsonschema
 import logging
 import os
 import re
+from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import pathname2url
 
 from referencing import Registry, Resource
 
@@ -35,7 +35,7 @@ SUBJECT_TYPE_FIELDS = {
 
 def _schema_uri(path: str) -> str:
     """Return a canonical file:// URI for an absolute schema path."""
-    return 'file:' + pathname2url(os.path.realpath(path))
+    return Path(path).resolve().as_uri()
 
 
 def _build_schema_registry(schemata_dir: str) -> Registry:
