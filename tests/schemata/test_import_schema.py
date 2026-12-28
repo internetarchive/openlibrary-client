@@ -2,28 +2,21 @@ import json
 import jsonschema
 import os
 import pytest
-from referencing import Registry, Resource
-from urllib.request import pathname2url
+from shutil import copytree
+
+from olclient.openlibrary import _build_schema_registry, _schema_uri
 
 SCHEMATA_DIR = os.path.join(os.path.dirname(__file__), '..', '..', 'olclient', 'schemata')
 IMPORT_SCHEMA = os.path.join(SCHEMATA_DIR, 'import.schema.json')
 
 
-def _schema_uri(path):
-    return 'file:' + pathname2url(os.path.realpath(path))
+def test_relative_ref_matches_registered_uri(tmp_path):
+    directory = copytree(SCHEMATA_DIR, tmp_path / 'schemas #1')
+    registry = _build_schema_registry(str(directory))
+    base = _schema_uri(str(directory / 'import.schema.json'))
+    resolved = registry.resolver(base).lookup('shared_definitions.json#/string_array')
+    assert resolved.contents == {'type': 'array', 'items': {'type': 'string'}}
 
-
-def _build_schema_registry(schemata_dir):
-    """Build a Registry containing all JSON schemas in schemata_dir."""
-    resources = {}
-    for fname in os.listdir(schemata_dir):
-        if not fname.endswith('.json'):
-            continue
-        fpath = os.path.join(schemata_dir, fname)
-        with open(fpath, encoding='utf-8') as f:
-            schema = json.load(f)
-        resources[_schema_uri(fpath)] = Resource.from_contents(schema)
-    return Registry().with_resources(resources.items())
 
 # Examples taken from openlibrary/plugins/importapi/import_edition_builder.py
 
