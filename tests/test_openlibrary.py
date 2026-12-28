@@ -329,6 +329,17 @@ class TestOpenLibrary(unittest.TestCase):
             "'cover' is not a valid Edition property, should be list: 'covers'",
         )
 
+    @patch('requests.Session.put')
+    def test_edition_save_keeps_cover_ids_without_the_book_cover_url(self, mock_put):
+        url = 'https://example.org/cover.jpg'
+        edition = create_edition(self.ol, cover=url, covers=[123, 456])
+        edition.save('Update edition')
+        payload = json.loads(mock_put.call_args.args[1])
+        self.assertNotIn('cover', payload)
+        self.assertEqual(payload['covers'], [123, 456])
+        self.assertEqual(edition.cover, url)
+        self.assertIsNone(edition.validate())
+
     def test_edition_validation(self):
         author = self.ol.Author('OL123A', 'Test Author')
         edition = self.ol.Edition(

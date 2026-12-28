@@ -335,7 +335,7 @@ class OpenLibrary:
                 """Returns a dict JSON representation of an OL Edition suitable
                 for saving back to Open Library via its APIs.
                 """
-                exclude = ['_work', 'olid', 'work_olid', 'pages']
+                exclude = ['_work', 'olid', 'work_olid', 'pages', 'cover']
                 data = {
                     k: v for k, v in self.__dict__.items() if v and k not in exclude
                 }
