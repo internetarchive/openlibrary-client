@@ -637,6 +637,37 @@ class TestWorkTags(unittest.TestCase):
         assert body['genres'] == []
 
 
+class TestWorkSubjects(unittest.TestCase):
+    @patch('olclient.openlibrary.OpenLibrary.login')
+    def setUp(self, mock_login):
+        self.ol = OpenLibrary()
+
+    def _mock_work(self, mock_get, subjects):
+        doc = {'key': '/works/OL123W', 'type': {'key': '/type/work'}, 'title': 'T'}
+        if subjects is not None:
+            doc['subjects'] = subjects
+        mock_get.return_value.json.return_value = doc
+
+    @patch('requests.Session.put')
+    @patch('requests.Session.get')
+    def test_rm_subjects_preserves_order(self, mock_get, mock_put):
+        subjects = [f'Subject {i}' for i in range(20)]
+        self._mock_work(mock_get, subjects)
+        self.ol.Work('OL123W').rm_subjects(['Subject 5', 'Subject 12'])
+        body = json.loads(mock_put.call_args[0][1])
+        assert body['subjects'] == [
+            s for s in subjects if s not in ('Subject 5', 'Subject 12')
+        ]
+
+    @patch('requests.Session.put')
+    @patch('requests.Session.get')
+    def test_rm_subjects_without_subjects(self, mock_get, mock_put):
+        self._mock_work(mock_get, None)
+        self.ol.Work('OL123W').rm_subjects(['Fiction'])
+        body = json.loads(mock_put.call_args[0][1])
+        assert body['subjects'] == []
+
+
 class TestTag(unittest.TestCase):
     @patch('olclient.openlibrary.OpenLibrary.login')
     def setUp(self, mock_login):
