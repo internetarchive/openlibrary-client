@@ -162,7 +162,8 @@ def get_work_helper_class(ol_context):
             r = self.OL.session.get(url)
             data = r.json()
             data['_comment'] = comment or (f"rm subjects: {', '.join(subjects)}")
-            data['subjects'] = list(set(data['subjects']) - set(subjects))
+            drop = set(subjects)
+            data['subjects'] = [s for s in data.get('subjects', []) if s not in drop]
             return self.OL.session.put(url, json.dumps(data), headers=JSON_HEADERS)
 
         def add_tags(self, field, tag_keys, comment='', validate=True):
